@@ -94,7 +94,7 @@ docker run -d --name jobtrack-mongo -p 27017:27017 mongo:7
 Use two terminals from the project root:
 
 ```bash
-npm run server   # API on http://localhost:5000
+npm run server   # API on http://localhost:5050
 npm run client   # UI on  http://localhost:5173
 ```
 
