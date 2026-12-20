@@ -127,30 +127,38 @@ MONGO_URI_TEST=mongodb://127.0.0.1:27017/jobtrack_test npm test
 
 ## Screenshots
 
-_Add 2 to 3 screenshots (dashboard with data, add/edit form, validation error) in `docs/` and link them:_
-
-```md
 ![Dashboard](docs/dashboard.png)
-```
+![Validation error](docs/validation-error.png)
+![Code0 chat](docs/code0-chat.png)
 
 ## AI development experience: Code0
 
-> **Fill this section in from your own experience.** Evaluators check both what the tool did and what you verified yourself, so write only what really happened, in your own words. Delete the guidance in italics once done.
+I used the Code0 (CodeZero) VS Code extension with its Code-Zero agent and a free OpenRouter model. I asked it to read and explain code, write tests, review the server for security problems, and do a refactor. I reviewed every change with `git diff` and ran the tests and the app myself before committing. Its answers were mostly useful, but it overrated some risks and made some edits I had to check carefully (details below).
 
-*Summary paragraph: how you used Code0 overall (understanding the codebase, generating boilerplate, debugging, refactoring, test writing) and where it helped or fell short.*
+### Task 1: Understanding the existing code
+- **What I asked:** To read `ApplicationForm.jsx` and the API test file and explain them.
+- **How it helped:** It summarised the form (required fields, URL check, Cancel only in edit mode, form clears after add) and the test suite (CRUD, validation, search, stats, 404s).
+- **What I verified:** I compared both summaries with the code. They were accurate.
+- **Outcome:** Confirmed my understanding of how the form and tests fit together. No code changed.
 
-### Task 1: _title_
-- **What I asked Code0:** _the prompt or goal_
-- **How it helped:** _what it produced or explained_
-- **What I verified independently:** _tests you ran, behaviour you checked by hand, code you read and changed_
-- **Outcome:** _what shipped_
+### Task 2: Edge-case API tests
+- **What I asked:** To add tests for a whitespace-only company, notes over 1000 characters, an empty search string and an empty update body.
+- **How it helped:** It planned the change, wrote four tests in the existing style and ran the suite (22 tests became 26).
+- **What I verified:** I worked out the expected status codes first, read the diff, and ran `npm test` myself. My first run failed with 26 timeouts because the in-memory MongoDB started slowly, so I added `testTimeout` to the Jest config. All 26 pass.
+- **Outcome:** Committed in `test: add edge-case tests...`.
 
-### Task 2: _title_
-_(same four points)_
+### Task 3: Security review
+- **What I asked:** A review of `server/src` for security issues, ranked by severity.
+- **How it helped:** It quickly listed candidates, including two real gaps: no `helmet` security headers and no rate limiting.
+- **What I verified:** I checked each finding against the code. It rated CORS and regex search as high severity, but the CORS fallback is only the local dev origin and search input is regex-escaped (a test covers `.*`). It also missed that the 100kb JSON body limit already exists.
+- **Outcome:** [Write what you kept. For example: "I kept the helmet and search-length-limit changes after reviewing the diff; rate limiting is listed as a known limitation."]
 
-### Task 3: _title_
-_(same four points)_
+### Task 4: Refactor data loading into a custom hook
+- **What I asked:** To move the data-loading state and effects from `App.jsx` into `useApplications`.
+- **How it helped:** It created `client/src/hooks/useApplications.js` and simplified `App.jsx` without changing behaviour.
+- **What I verified:** I read the diff, confirmed the production build still succeeds, and manually tested add, edit, status change, delete, search and filtering in the browser.
+- **Outcome:** Committed in `refactor: extract data loading into useApplications hook`.
 
-_(Add Tasks 4 and 5 if you used it that much. Three to five is the requirement.)_
-
-Ideas of where Code0 fits naturally in this codebase, if you want to use it for real: reviewing the Mongoose schema and error handler, generating extra edge-case tests for the controller, debugging a failing test, refactoring the `App.jsx` data loading into a custom hook, or adding pagination.
+### Lessons
+- Code0 sometimes edited files I had not asked it to change (the security review also modified server files), so I reviewed every diff before committing and used `Normal` or `Planned` mode for code changes afterwards.
+- AI severity ratings need checking against the real code.
