@@ -32,7 +32,9 @@ exports.list = async (req, res, next) => {
       filter.status = status;
     }
     if (search) {
-      const rx = new RegExp(escapeRegex(String(search).trim()), 'i');
+      const term = String(search);
+      if (term.length > 100) throw new HttpError(400, 'Search must be at most 100 characters');
+      const rx = new RegExp(escapeRegex(term.trim()), 'i');
       filter.$or = [{ company: rx }, { role: rx }];
     }
 

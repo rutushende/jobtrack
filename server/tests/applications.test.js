@@ -138,6 +138,12 @@ describe('GET /api/applications', () => {
     expect(res.body).toHaveLength(3);
   });
 
+  it('rejects a search longer than 100 characters', async () => {
+    const res = await request(app).get('/api/applications?search=' + 'a'.repeat(101));
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Search must be at most 100 characters');
+  });
+
   it('rejects an unknown status filter', async () => {
     const res = await request(app).get('/api/applications?status=Nope');
     expect(res.status).toBe(400);
