@@ -61,6 +61,26 @@ describe('POST /api/applications', () => {
     expect(res.status).toBe(400);
   });
 
+  it('rejects whitespace-only company with validation details', async () => {
+    const res = await request(app)
+      .post('/api/applications')
+      .send({ ...valid, company: '   ' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Validation failed');
+    expect(res.body.details).toEqual(expect.arrayContaining(['Company is required']));
+  });
+
+  it('rejects notes longer than 1000 characters with validation details', async () => {
+    const res = await request(app)
+      .post('/api/applications')
+      .send({ ...valid, notes: 'a'.repeat(1001) });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Validation failed');
+    expect(res.body.details).toEqual(
+      expect.arrayContaining(['Notes must be at most 1000 characters'])
+    );
+  });
+
   it('ignores non-writable fields (mass assignment)', async () => {
     const res = await request(app)
       .post('/api/applications')
@@ -112,6 +132,12 @@ describe('GET /api/applications', () => {
     expect(res.body).toHaveLength(0);
   });
 
+  it('treats an empty search string as no filter', async () => {
+    const res = await request(app).get('/api/applications?search=');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(3);
+  });
+
   it('rejects an unknown status filter', async () => {
     const res = await request(app).get('/api/applications?status=Nope');
     expect(res.status).toBe(400);
@@ -145,6 +171,15 @@ describe('GET/PUT/DELETE /api/applications/:id', () => {
     const bad = await request(app).put(`/api/applications/${doc._id}`).send({ status: 'Ghosted' });
     expect(bad.status).toBe(400);
     expect((await Application.findById(doc._id)).status).toBe('Offer');
+  });
+
+  it('updates with an empty body and returns unchanged', async () => {
+    const doc = await Application.create(valid);
+    const res = await request(app).put(`/api/applications/${doc._id}`).send({});
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('Applied');
+    expect(res.body.company).toBe(doc.company);
+    expect(res.body.role).toBe(doc.role);
   });
 
   it('deletes an application', async () => {
