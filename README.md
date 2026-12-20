@@ -4,7 +4,6 @@ A full-stack job application tracker built with the MERN stack (MongoDB, Express
 
 Job hunting means juggling dozens of applications across different companies, stages and deadlines, and spreadsheets get messy fast. JobTrack keeps every application, its current stage, and your notes in one searchable place, with a live count of where you stand.
 
-> **Screenshots / demo:** _add screenshots to `docs/` and link them here (see [Screenshots](#screenshots))._
 
 ## Features
 
@@ -76,7 +75,7 @@ Errors always look like `{ "error": "message", "details": ["optional", "field me
 **Prerequisites:** Node.js 18+ and a MongoDB instance (local install, Docker, or a free MongoDB Atlas cluster).
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/rutushende/jobtrack.git
 cd jobtrack
 npm run install:all
 
